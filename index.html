@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Songkran Blessing 2026</title>
     
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/davidshimjs-qrcodejs@0.0.2/qrcode.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
     <style>
@@ -18,12 +18,11 @@
 
         body, html {
             margin: 0; padding: 0; height: 100%; width: 100%;
-            overflow: hidden; background: #d0f0f5; 
+            overflow-x: hidden; background: #d0f0f5; 
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Pyidaungsu", sans-serif;
             user-select: none; -webkit-tap-highlight-color: transparent;
         }
 
-        /* Rain Effect */
         #rain-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 20; }
         .drop {
             position: absolute; width: 10px; height: 16px;
@@ -35,13 +34,11 @@
 
         .screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; flex-direction: column; z-index: 10; }
 
-        /* Screen 1 */
         #first-screen { justify-content: flex-end; align-items: center; padding-bottom: 50px; }
         .bowl-container { position: relative; width: 85%; max-width: 360px; cursor: pointer; z-index: 5; }
         .bowl-img { width: 100%; }
         .tap-text { margin-top: 15px; color: #1a4d55; background: rgba(255,255,255,0.5); border-radius: 10px; padding: 10px 25px; backdrop-filter: blur(5px); font-weight: 600; font-size: 1.1rem; }
 
-        /* iOS Alert */
         .ios-alert-bg {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background: rgba(0,0,0,0.4); z-index: 100;
@@ -56,11 +53,9 @@
         .ios-alert-body b { font-size: 20px; display: block; margin-bottom: 10px; color: #1a4d31; }
         .ios-alert-btn { border-top: 1px solid rgba(0,0,0,0.1); padding: 15px; color: var(--primary); font-weight: 600; font-size: 18px; cursor: pointer; }
 
-        /* Splash Video */
         #splash-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; display: none; justify-content: center; align-items: center; background: #000; z-index: 80; }
         #vid-splash { width: 85%; max-height: 70%; border-radius: 15px; object-fit: contain; }
 
-        /* Final Screen */
         #final-screen { background: rgba(208, 240, 245, 0.8); justify-content: center; align-items: center; }
         #final-card {
             display: none; flex-direction: column; align-items: center;
@@ -75,10 +70,10 @@
         .marquee p { display: inline-block; white-space: nowrap; animation: marqueeRun 12s linear infinite; margin: 0; color: #1a4d55; font-size: 1rem; font-weight: 500; }
         @keyframes marqueeRun { from { transform: translateX(100%); } to { transform: translateX(-100%); } }
 
-        /* Creator UI */
-        #creator-screen { background: #fcfaf2; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; z-index: 110; }
+        /* Creator UI (QR UI) */
+        #creator-screen { background: #fcfaf2; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; z-index: 110; overflow-y: auto;}
         textarea { width: 100%; height: 110px; border-radius: 10px; border: 1.5px solid #ddd; padding: 12px; font-size: 16px; margin-bottom: 15px; color: #333; }
-        .qr-frame { background: white; padding: 15px; border: 6px solid #1a4d31; border-radius: 12px; display: inline-block; position: relative; margin: 10px 0; }
+        .qr-frame { background: white; padding: 15px; border: 6px solid #1a4d31; border-radius: 12px; display: inline-block; position: relative; margin: 10px 0; line-height: 0;}
         #qrcode-img { width: 220px; height: 220px; display: block; }
         .qr-icon { position: absolute; top:50%; left:50%; transform:translate(-50%, -50%); background:white; font-size:24px; padding:4px; border-radius:5px; }
 
@@ -125,7 +120,7 @@
                 <p id="display-text-marquee">ပျော်ရွှင်စရာ သင်္ကြန်ပွဲတော်ကြီး ဖြစ်ပါစေ။</p>
             </div>
             <button class="btn btn-green" style="margin-top:20px;" onclick="showCreator()">Send to Friend 💌</button>
-            <button class="btn" style="background:#eee; color:#666;" onclick="location.href = window.location.origin + window.location.pathname">ပြန်စမည်</button>
+            <button class="btn" style="background:#eee; color:#666;" onclick="window.location.href = window.location.origin + window.location.pathname">ပြန်စမည်</button>
         </div>
     </div>
 
@@ -136,22 +131,21 @@
         
         <div id="qr-output" class="hidden" style="text-align:center;">
             <div class="qr-frame" id="capture-area">
-                <div id="qrcode-canvas" style="display:none;"></div>
-                <img id="qrcode-img" src="">
+                <div id="qrcode-hidden" style="display:none;"></div>
+                <img id="qrcode-img" src="" alt="QR Result">
                 <div class="qr-icon">💌</div>
             </div>
             <br>
             <button class="btn btn-yellow" onclick="downloadQR()">Save QR Photo</button>
-            <button class="btn" style="background:#ddd; color:#333;" onclick="location.href = window.location.origin + window.location.pathname">ပိတ်မည်</button>
+            <button class="btn" style="background:#ddd; color:#333;" onclick="window.location.href = window.location.origin + window.location.pathname">ပိတ်မည်</button>
         </div>
     </div>
 
     <script>
-        // 1. Audio Elements
         const audioFour = document.getElementById('bg-audio-four');
         const videoThird = document.getElementById('vid-music');
 
-        // 2. URL မှ Message ဖတ်ခြင်း
+        // URL မှ Message ဖတ်ခြင်း
         const urlParams = new URLSearchParams(window.location.search);
         const userMsg = urlParams.get('msg');
         if (userMsg) {
@@ -160,7 +154,7 @@
             document.getElementById('display-text-marquee').innerText = decoded;
         }
 
-        // 3. Rain Effect
+        // Rain
         function makeRain() {
             const container = document.getElementById('rain-container');
             for (let i = 0; i < 35; i++) {
@@ -175,7 +169,6 @@
         makeRain();
 
         function showBlessing() {
-            // Screen 1 မှာ Four.mp4 ကို စဖွင့်မယ်
             audioFour.play().catch(() => {});
             document.getElementById('blessing-alert').style.display = 'flex';
         }
@@ -184,12 +177,10 @@
             document.getElementById('blessing-alert').style.display = 'none';
             document.getElementById('first-screen').classList.add('hidden');
             document.getElementById('rain-container').style.display = 'none';
-            
             const sc = document.getElementById('splash-container');
             const sv = document.getElementById('vid-splash');
             sc.style.display = 'flex';
             sv.play();
-
             sv.onended = () => {
                 sc.style.display = 'none';
                 startFinalMusic();
@@ -197,17 +188,10 @@
         }
 
         function startFinalMusic() {
-            // အရေးကြီးသည်: Third.mp4 စဖွင့်တာနဲ့ Four.mp4 ကို ပိတ်မယ်
-            if (audioFour) {
-                audioFour.pause();
-                audioFour.currentTime = 0;
-            }
-
+            if (audioFour) { audioFour.pause(); audioFour.currentTime = 0; }
             document.getElementById('rain-container').style.display = 'block';
             document.getElementById('final-screen').classList.remove('hidden');
             document.getElementById('final-card').style.display = 'flex';
-            
-            // Third.mp4 အသံနဲ့ ဗီဒီယို စဖွင့်မယ်
             videoThird.play();
         }
 
@@ -217,39 +201,53 @@
             videoThird.pause();
         }
 
-        // 4. QR Generator Fix (GitHub Pages Link Fix)
+        // --- QR Generator Fix ---
         function generateQR() {
-            const msg = document.getElementById('messageInput').value.trim();
-            if(!msg) return alert("စာသားရေးပါဦး");
+            const msgInput = document.getElementById('messageInput').value.trim();
+            if(!msgInput) return alert("စာသားရေးပါဦး");
 
-            // GitHub Pages အတွက် Link တည်ဆောက်ပုံ အမှန်
+            // GitHub Pages Link Fix
             const baseUrl = window.location.origin + window.location.pathname;
-            const finalLink = `${baseUrl}?msg=${encodeURIComponent(msg)}`;
+            const finalLink = baseUrl + "?msg=" + encodeURIComponent(msgInput);
 
-            const qrCanvas = document.getElementById('qrcode-canvas');
-            qrCanvas.innerHTML = "";
+            const qrBox = document.getElementById('qrcode-hidden');
+            qrBox.innerHTML = ""; // Clear old QR
             
-            new QRCode(qrCanvas, {
-                text: finalLink,
-                width: 400,
-                height: 400,
-                correctLevel: QRCode.Level.H
-            });
+            try {
+                // qrcode.min.js ကို သေချာခေါ်ယူခြင်း
+                new QRCode(qrBox, {
+                    text: finalLink,
+                    width: 300,
+                    height: 300,
+                    correctLevel: QRCode.CorrectLevel.H
+                });
 
-            setTimeout(() => {
-                const canvas = qrCanvas.querySelector('canvas');
-                if(canvas) {
-                    document.getElementById('qrcode-img').src = canvas.toDataURL("image/png");
-                    document.getElementById('qr-output').classList.remove('hidden');
-                }
-            }, 400);
+                // QR ပုံကို img tag ထဲသို့ ပြောင်းထည့်ခြင်း
+                setTimeout(() => {
+                    const canvas = qrBox.querySelector('canvas');
+                    if(canvas) {
+                        const imgData = canvas.toDataURL("image/png");
+                        document.getElementById('qrcode-img').src = imgData;
+                        document.getElementById('qr-output').classList.remove('hidden');
+                    } else {
+                        // Canvas မပေါ်ရင် img tag ကို တိုက်ရိုက်စစ်မယ်
+                        const qrImgTag = qrBox.querySelector('img');
+                        if(qrImgTag) {
+                            document.getElementById('qrcode-img').src = qrImgTag.src;
+                            document.getElementById('qr-output').classList.remove('hidden');
+                        }
+                    }
+                }, 500);
+            } catch (e) {
+                alert("QR Error: " + e.message);
+            }
         }
 
         function downloadQR() {
             const area = document.getElementById('capture-area');
             html2canvas(area, { scale: 2 }).then(canvas => {
                 const link = document.createElement('a');
-                link.download = 'Songkran-Blessing-QR.png';
+                link.download = 'Songkran-Blessing.png';
                 link.href = canvas.toDataURL();
                 link.click();
             });
